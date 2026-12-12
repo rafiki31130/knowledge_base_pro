@@ -1,17 +1,17 @@
 ---
 name: obsidian-notes
-description: Interagir avec le vault Obsidian de l'utilisateur via le serveur MCP — lire, écrire, retrouver et capitaliser tout type de note (pages libres, projets, fleeting notes, tâches, checklists, listes `#list/`, logs et journal). Déclenche ce skill dès que l'utilisateur demande de noter, consigner, capturer, mettre à jour, retrouver ou synthétiser quelque chose dans ses notes / son vault / Obsidian, y compris implicitement ("mets ça dans la note", "on en est où sur X", "ajoute une tâche", "note cette idée", "ajoute ça à ma liste", "qu'est-ce que j'ai sur Y"), et aussi quand une conversation produit des décisions ou des informations durables qui mériteraient d'être écrites quelque part. À utiliser avant toute lecture ou écriture dans le vault pour choisir le bon objet, le bon outil et le bon emplacement.
+description: Interagir avec le vault Obsidian de l'utilisateur via les outils d'accès au vault — lire, écrire, retrouver et capitaliser tout type de note (pages libres, projets, fleeting notes, tâches, checklists, listes `#list/`, logs et journal). Déclenche ce skill dès que l'utilisateur demande de noter, consigner, capturer, mettre à jour, retrouver ou synthétiser quelque chose dans ses notes / son vault / Obsidian, y compris implicitement ("mets ça dans la note", "on en est où sur X", "ajoute une tâche", "note cette idée", "ajoute ça à ma liste", "qu'est-ce que j'ai sur Y"), et aussi quand une conversation produit des décisions ou des informations durables qui mériteraient d'être écrites quelque part. À utiliser avant toute lecture ou écriture dans le vault pour choisir le bon objet, le bon outil et le bon emplacement.
 ---
 
-# Vault Obsidian via MCP
+# Vault Obsidian via les outils d'accès
 
 Vault à schéma contraint, synchronisé en continu par LiveSync (desktop + mobile). Les
-descriptions des outils MCP couvrent déjà quel outil correspond à quel objet et quels chemins
+descriptions des outils couvrent déjà quel outil correspond à quel objet et quels chemins
 sont refusés. Ce skill couvre ce qu'elles ne disent pas : **quel objet choisir, avec quelle
 granularité, et dans quel ordre opérer pour ne rien écraser**.
 
-Source de vérité du vault : `r_templates/CONVENTIONS.md` (lisible via MCP). En cas de doute
-sur une convention non couverte ici, va la lire — mais méfie-toi de sa section MCP, partielle-
+Source de vérité du vault : `r_templates/CONVENTIONS.md` (lisible avec les outils). En cas de doute
+sur une convention non couverte ici, va la lire — mais méfie-toi de sa section sur les outils, partielle-
 ment datée (elle déclare `vault_get_document_map` non supporté alors qu'il fonctionne).
 
 Organisation : partie générale, puis une section autosuffisante par type d'objet.
@@ -126,7 +126,7 @@ le curseur s'y place à l'ouverture et masquerait sinon le premier callout.
 
 LiveSync ne détecte pas les écritures faites via l'API REST (inotify non déclenché depuis
 l'extérieur du conteneur). Les commandes de sync (`obsidian-livesync:livesync-scan-files`,
-`livesync-replicate`) ne sont pas exposées comme outils MCP : signale à l'utilisateur, après
+`livesync-replicate`) ne sont pas exposées comme outils : signale à l'utilisateur, après
 une écriture, qu'une sync manuelle peut être nécessaire pour voir le changement sur mobile.
 
 ### Rendre compte
@@ -197,7 +197,7 @@ libre : n'impose pas un canevas, lis les headings existants avec
 heading de niveau 2 au nom parlant plutôt que d'entasser en fin de page.
 
 **Mettre à jour le corps** — `vault_patch` avec `target_type: "heading"` et le texte exact du
-heading tel que renvoyé par le map. Le MCP custom applique un read-modify-write côté serveur
+heading tel que renvoyé par le map. Le serveur applique un read-modify-write
 pour cette cible, ce qui corrige le bug d'insertion du plugin natif v4.1.0.
 
 **Mettre à jour les propriétés** — `patch_frontmatter(path, {statut: "3. En cours"})`, jamais
@@ -248,7 +248,7 @@ projet.
 **Hiérarchie** — `pages/` est rangé par grands types (`1. Projets/`, `2. Domaines/`,
 `3. Ressources/`, `4. Archives/`), sans arborescence de sujet : la hiérarchie s'exprime par le titre
 `Parent @ Enfant` ou par le frontmatter `parent: "[[Parent]]"`. L'une ou l'autre forme suffit.
-Via MCP, pose-la toi-même dans le titre du fichier au moment de la création.
+Avec les outils, pose-la toi-même dans le titre du fichier au moment de la création.
 
 **Mettre à jour** — `vault_patch` après `vault_get_document_map`, ou `vault_append` pour un
 ajout en fin de fichier. Évite `vault_write` sur un fichier existant : il écrase tout.
@@ -373,7 +373,7 @@ Utile pour préparer une date à l'avance.
 Racine du vault : `pages/`, `journals/`, `fleeting/`, `attachments/`, `bases/`, `briefings/`,
 `r_wiki/`, `r_knowledge_base_pro/`, `r_templates/`.
 
-| Zone | Écriture MCP |
+| Zone | Écriture par les outils |
 |---|---|
 | `pages/` | Créer, modifier — zone principale |
 | `journals/` | Append via outils métier uniquement |
