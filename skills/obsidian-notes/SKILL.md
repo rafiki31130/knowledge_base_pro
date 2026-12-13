@@ -31,18 +31,19 @@ un log est perdue, un inventaire éclaté en cinq fleeting notes devient inexplo
 | Périmètre, décision, avancement d'un projet | Page projet | [Page projet](#page-projet) |
 | Documentation, note de fond hors projet | Page libre | [Page libre](#page-libre) |
 | Capture rapide, inventaire, relevé, idée à trier | Fleeting note | [Fleeting note](#fleeting-note) |
-| Action à faire, avec suivi ou échéance | Tâche `#Todo` | [Tâche](#tâche) |
+| Action à faire, avec suivi ou échéance | Fiche tâche (`GTD-Tache`) | [Tâche](#tâche) |
 | Étapes locales d'une note, sans suivi global | Checklist locale | [Checklist locale](#checklist-locale) |
 | Item réutilisable par contexte (courses, matos) | Liste `#list/` | [Liste #list/](#liste-list) |
 | Sujet durable sans fin (domaine, pièce, thème) ; « qu'est-ce qu'il reste à faire ici ? » | Page Topic | [Page Topic](#page-topic) |
 | Événement daté, observation ponctuelle | Log | [Log du journal](#log-du-journal) |
 
-### Destination par défaut : le journal du jour
+### Destination par défaut
 
-Ce vault n'a **pas d'inbox**. Quand aucun hub ne s'impose — pas de projet identifié, note trop
-mince pour justifier une page — le journal du jour est le bon endroit par défaut : tâche via
-`create_task`, observation via `log_to_daily`, item via `add_to_list`. Une information dans le
-journal est datée et retrouvable ; une information nulle part est perdue.
+Quand aucun hub ne s'impose — pas de projet identifié, note trop mince pour justifier une page :
+- **Action à suivre** : fiche tâche `GTD-Tache` sous `bases/GTD.Taches/` via `create_task` (elle reste dans `Inbox des tâches` tant que `gtd_domaine` et les rattachements sont vides).
+- **Observation datée ou item de liste** : journal du jour via `log_to_daily` ou `add_to_list`.
+
+Une information dans la base ou le journal est datée et retrouvable ; une information nulle part est perdue.
 
 Ne crée pas un projet ou une page uniquement pour « ranger » une phrase.
 
@@ -188,10 +189,9 @@ par Operon n'a souvent ni `type: Projet` ni `statut` : elle est invisible dans
 identifiable. Une finition unitaire (poser une prise, changer un joint de porte) est une ligne
 de checklist dans le `Reste à faire` du Topic concerné, pas un projet.
 
-**Structure du corps** — le corps type (projets et Topics) enchaîne, après la ligne vide :
-`` `button-applytype` `button-archive` ``, les trois callouts dataviewjs
-(`r_templates/scripts/related-projects`, `child-pages`, `related-tasks`), puis `## Notes`.
-Recopie-les d'une page existante quand tu écris un corps à la main. Au-delà, le corps est
+**Structure du corps** — le corps type (projets, étapes, domaines et Topics) enchaîne, après la
+ligne vide : `` `button-applytype` `button-archive` ``, les vues de bases natives (`GTD.Taches.base#Tâches de la page`, `Relations.base`, etc.), puis `## Notes`.
+Recopie-les d'une page existante ou du modèle `r_templates/templates/type_*.md` quand tu écris un corps à la main. Au-delà, le corps est
 libre : n'impose pas un canevas, lis les headings existants avec
 `vault_get_document_map` et écris dans la section qui convient. Si aucune ne convient, crée un
 heading de niveau 2 au nom parlant plutôt que d'entasser en fin de page.
@@ -279,43 +279,59 @@ enrichit, pas une note par passage en magasin.
 
 ## Tâche
 
-**Ce que c'est** — une ligne `- [ ] #Todo ...` du plugin Tasks, toujours dans le journal du
-jour, jamais dans la page projet. Visible dans les vues Tasks globales.
+**Ce que c'est** — une fiche dédiée `bases/GTD.Taches/T-<titre>.md` portant `type: GTD-Tache` et
+un frontmatter typé, lue par les vues natives de `GTD.Taches.base` (sans plugin Tasks ni tag
+`#Todo`).
 
-**Créer** — `create_task(description, project=..., due_date=...)`.
-- `project` : basename d'un projet **existant et actif**, sans `[[ ]]`. Vérifie avec
-  `get_active_projects` plutôt que d'inventer un nom. **Sans `project`, la tâche est une tâche
-  simple, sans lien** : c'est le comportement attendu quand rien ne s'y rattache — ne force
-  pas un rattachement approximatif.
-- `due_date` : ISO `YYYY-MM-DD` strict. « demain » est refusé ; convertis toi-même en date
-  absolue à partir de la date du jour.
-- `tags` : **ne renseigne pas ce paramètre**. Le seul tag convenu sur une tâche est `#Todo`,
-  posé automatiquement. Toute autre étiquette encombre les vues sans être exploitée.
+**Frontmatter** (aligné sur `r_templates/templates/type_GTD-Tache.md`) :
+- `gtd_statut_tache` : `1.a_faire`, `2.en_cours`, `3.en_attente` (ouvertes) ; `8.terminee`,
+  `9.annulee` (closes).
+- Dates : `date` (création, `"[[YYYY-MM-DD]]"`), `gtd_debut` (pas avant), `gtd_echeance` (pas
+  après), `gtd_fin` (date de clôture, posée par les modèles de propriété simples `Props-Tache-Terminer`
+  / `Props-Tache-Annuler`).
+- Rattachement : `gtd_domaine` (rattachement domaine qui sort la tâche de `Inbox des tâches`),
+  `gtd_projet`, `gtd_etape`, `gtd_routine`, `parent` (scalaire). `topic` reste facultatif et ne
+  sort pas la tâche de l'Inbox.
+- Tags utiles : `BigThree`, `Next` (pour les vues du journal) ou tags de contexte ; ne plus poser
+  `#Todo`.
 
-**Piège principal** — non idempotent : un second appel crée une seconde tâche. Si tu ignores
-si un appel a abouti (timeout, connecteur instable), vérifie avec `get_project_tasks` avant de
-rejouer.
+**Créer** — `create_task(...)` (ou `vault_write` depuis `type_GTD-Tache.md` sous
+`bases/GTD.Taches/T-<titre>.md` si l'outil métier n'est pas encore basculé).
+- `gtd_domaine` / `gtd_projet` / `gtd_etape` / `gtd_routine` : vérifier le basename exact avant de
+  lier (`get_active_projects`, `search_simple`). Ne jamais inventer un lien ; sans rattachement, la
+  tâche atterrit dans `GTD.Taches.base#Inbox des tâches`.
+- `gtd_echeance` / `gtd_debut` : ISO `YYYY-MM-DD` strict. « demain » est refusé ; convertis
+  toi-même en date absolue à partir de la date du jour.
 
-**Lire** — `get_project_tasks(project_name)` pour les tâches ouvertes d'un projet,
-`get_overdue_tasks` pour les échéances dépassées. Ces outils appliquent le schéma métier, là
-où `search_simple("[[projet]]")` ramène du plein-texte approximatif.
+**Piège principal** — non idempotent : un second appel crée une seconde fiche. Si tu ignores si un
+appel a abouti (timeout, connecteur instable), vérifie via `base_query_view` sur
+`GTD.Taches.base` ou `vault_list("bases/GTD.Taches")` avant de rejouer.
 
-**Ne jamais** écrire une tâche via `vault_append` : hors schéma (placement avant
-`### Overdued`, date en fin de ligne), elle n'apparaît dans aucune requête.
+**Lire** — `base_query_view` sur `r_templates/resources/bases/GTD.Taches.base` (`Aujourd'hui`,
+`Big Three`, `Next`, `En retard`, `À faire`, `En attente`, `Planifiées`, `Inbox des tâches`,
+`Tâches de la page` avec `context_path`, `Terminées récemment`), ou `get_project_tasks` /
+`get_overdue_tasks`.
+
+**Workflow sans script** — les transitions de statut passent par `patch_frontmatter` (côté agent) ou
+par les modèles de propriété simples (`Props-Tache-Demarrer`, `Props-Tache-Terminer`,
+`Props-Tache-Annuler`). La récurrence est portée par la `GTD-Routine` parente (`gtd_recurrence` au
+format RRULE).
+
+**Ne jamais** écrire une nouvelle action suivie comme ligne `- [ ] #Todo` dans le journal.
 
 ---
 
 ## Checklist locale
 
-**Ce que c'est** — des lignes `- [ ]` **sans** `#Todo`, dans le corps d'une note : étapes d'un
-mode opératoire, points à vérifier. Reste locale, n'apparaît pas dans les vues Tasks.
+**Ce que c'est** — des lignes `- [ ]` simples dans le corps d'une note : étapes d'un
+mode opératoire, points à vérifier. Reste locale, n'apparaît pas dans `GTD.Taches.base`.
 
 **Quand la préférer à une tâche** — quand les items n'ont ni échéance ni suivi individuel et
-n'ont de sens que dans le contexte de leur note. Verser une procédure en douze étapes dans les
-vues Tasks les noierait.
+n'ont de sens que dans le contexte de leur note. Verser une procédure en douze étapes dans la
+base de tâches la noierait.
 
-**Écrire** — `vault_patch` sur le heading concerné de la note. N'ajoute jamais `#Todo` à ces
-lignes, et n'utilise pas `create_task` pour les créer.
+**Écrire** — `vault_patch` sur le heading concerné de la note. N'utilise pas `create_task` pour
+les créer.
 
 ---
 
@@ -357,14 +373,15 @@ sa date.
 ## Page de journal
 
 **Ce que c'est** — `journals/<YYYY-MM-DD>.md`, structure `## Logs` / `## Tasks` avec le bouton
-`button-addlog` et les rubriques `### Overdued` / `### Next`. **Aucun frontmatter** : le
-dossier identifie le type.
+`button-addlog` et les vues de `GTD.Taches.base` (`Aujourd'hui`, `Big Three`, `Next`). **Aucun
+frontmatter** : le dossier identifie le type.
 
 **Créer / ouvrir** — `journal_open_or_create(date_str)` (défaut : aujourd'hui). Idempotent.
 Utile pour préparer une date à l'avance.
 
-**Écriture** — en append uniquement, et via les outils métier (`log_to_daily`, `create_task`,
-`add_to_list`). `vault_write` sur un journal casserait la structure dont ils dépendent.
+**Écriture** — en append uniquement, et via les outils métier (`log_to_daily`, `add_to_list`).
+`vault_write` sur un journal casserait la structure dont ils dépendent. Les tâches suivies ne
+s'écrivent plus dans le journal : elles vivent comme fiches `GTD-Tache` sous `bases/GTD.Taches/`.
 
 ---
 
