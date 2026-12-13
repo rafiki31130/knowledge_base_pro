@@ -26,7 +26,8 @@ metadata:
 >
 > **Limites connues** — prévu pour macOS (chemin `~/Library/Application Support/`, installation
 > par `brew`) et pour un vault monté en local. Il ne couvre pas le pilotage du vault par REST/MCP,
-> qui est la voie utilisée ici : voir [obsidian-notes](./obsidian-notes/SKILL.md).
+> qui est la voie utilisée ici : voir [obsidian-notes](https://github.com/rafiki31130/obsidian-templates/blob/main/skills/obsidian-notes/SKILL.md)
+> (maintenu dans le dépôt `obsidian-templates`).
 
 Obsidian vault = a normal folder on disk.
 
@@ -77,5 +78,5 @@ Prefer direct edits when appropriate: open the `.md` file and change it; Obsidia
 
 ## Voir aussi
 
-- [obsidian-notes](./obsidian-notes/SKILL.md) — pilotage du vault contraint par MCP/REST : choix de l'objet, granularité, garde-fous d'écriture.
+- [obsidian-notes](https://github.com/rafiki31130/obsidian-templates/blob/main/skills/obsidian-notes/SKILL.md) — pilotage du vault contraint par MCP/REST : choix de l'objet, granularité, garde-fous d'écriture (maintenu dans le dépôt `obsidian-templates`).
 - [README des skills](./README.md) — conventions de ce dossier.
