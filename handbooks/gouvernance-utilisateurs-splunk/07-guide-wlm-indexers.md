@@ -363,8 +363,9 @@ D'après la documentation, après distribution du bundle, les peers
 Un rolling restart n'est attendu que si le bundle contient d'autres
 changements qui l'exigent — ce que l'étape 2 permet de savoir avant de
 pousser. La spec de `workload_pools.conf` prévient toutefois qu'un
-redémarrage peut être nécessaire ; à la toute première activation,
-prévoir la fenêtre correspondante (voir F-WLM-08).
+redémarrage peut être nécessaire. Le seul changement de `enabled` n'en
+a pas provoqué lors des essais (voir F-IDX-01) ; lisez la prévision de
+l'étape 2 avant chaque apply.
 
 ### 4.4 Vérifier l'activation par peer
 
@@ -424,11 +425,27 @@ phase 2 SH (règles en `alert`) ; 3.I avant la bascule en enforce du SH.
 La documentation décrit un rechargement automatique des peers après
 distribution du bundle ; la spec de `workload_pools.conf` admet qu'un
 redémarrage peut être nécessaire, et le lab de ce guide a eu besoin
-d'un restart à la première activation (F-WLM-08).
+d'un restart lors de sa première mise en service.
+
+**Mesure complémentaire (10.4.5, lab de cinq peers, cgroups v1 et v2).**
+Un bundle qui ne change que `enabled` dans `[general]` de
+`workload_pools.conf` n'a provoqué **aucun restart** : ni de 1 à 0, ni de
+0 à 1, ni de 0 à 1 sur des peers démarrés à froid avec `enabled = 0`.
+`--check-restart` avait annoncé 0 restart à chaque pas, et les PID
+principaux, les identifiants d'invocation systemd et `NRestarts` sont
+restés identiques sur les cinq peers. Un essai antérieur sur trois
+peers en cgroups v2 donnait le même résultat. Le restart constaté à la
+première mise en service ne vient donc pas du paramètre `enabled`. La
+cause la plus probable est la préparation du service (délégation
+cgroups de l'unité systemd, F-WLM-08), mais cette hypothèse n'a pas été
+testée isolément. Limites : une seule grappe, sans charge, un bundle
+commun à tous les peers, une seule version.
 
 **Conséquence.** Valider le bundle avec `--check-restart` avant chaque
-application, isoler la conf WLM dans une app dédiée, et réserver une
-fenêtre de rolling restart pour la première activation.
+application et isoler la conf WLM dans une app dédiée. Cette prévision
+est le critère de décision. Réserver une fenêtre de rolling restart
+pour la préparation du service ou pour un bundle qui contient d'autres
+changements, pas pour la seule bascule de `enabled`.
 
 ### F-IDX-02 — Édition manuelle sur peer écrasée
 

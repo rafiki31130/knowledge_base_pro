@@ -521,12 +521,22 @@ documentation dit l'inverse : après distribution du bundle, les peers
 La spec de `workload_pools.conf` admet qu'un redémarrage *peut* être
 nécessaire
 ([workload_pools.conf 10.0](https://help.splunk.com/en/splunk-enterprise/administer/admin-manual/10.0/configuration-file-reference/10.0.4-configuration-file-reference/workload_pools.conf)),
-et le lab en a eu besoin à la première activation (F-WLM-08).
+et le lab en a eu besoin lors de sa première mise en service.
+
+**Révision 2026-12-17.** Un essai ciblé (10.4.5, cinq peers, cgroups v1
+et v2) a isolé le paramètre `enabled` de `[general]` : sa bascule par
+bundle, dans les deux sens et sur des peers démarrés à froid avec
+`enabled = 0`, n'a provoqué aucun restart, conformément à la prévision
+de `--check-restart`. Le restart de la première mise en service ne
+vient donc pas de ce paramètre ; il est plus probablement lié à la
+préparation du service (F-WLM-08), hypothèse non testée isolément. Détail
+et limites : [F-IDX-01](./07-guide-wlm-indexers.md#f-idx-01--reload-documenté-restart-possible).
 
 **Conséquence pour la gouvernance.** Isoler la conf WLM dans une app
-dédiée, valider chaque bundle avec `splunk validate cluster-bundle
---check-restart`, et réserver une fenêtre de rolling restart pour la
-**première** activation seulement.
+dédiée et valider chaque bundle avec `splunk validate cluster-bundle
+--check-restart`. Réserver une fenêtre de rolling restart à la
+préparation du service ou aux bundles dont la prévision annonce un
+restart, pas à la seule bascule de `enabled`.
 
 ### F-WLM-08 — Restart Splunkd doit être en root direct
 
@@ -536,6 +546,10 @@ Sur une installation systemd, le restart **doit** être en root direct
 (`systemctl restart Splunkd`), **pas** via `runuser -u splunk --
 splunk restart` qui échoue silencieusement avec « Access denied » sur
 les services systemd-managed.
+
+**Portée (2026-12-17).** Cette observation concerne le premier
+déploiement sur un search head. Sur les indexers, la bascule de
+`enabled` par bundle n'a pas exigé de restart (voir F-WLM-07).
 
 **Conséquence.** Toute procédure de déploiement WLM doit l'expliciter.
 Les outils d'automatisation doivent utiliser `systemctl` côté service,
