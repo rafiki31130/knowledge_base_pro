@@ -39,6 +39,8 @@ Lisez les chapitres 00 à 02 avant un changement. Utilisez le chapitre 03 pour d
 | [05. Exploitation et audit](./05-exploitation-et-audit.md) | SPL, état distribué, OOM, arrêts et incidents de bundle |
 | [06. Dimensionnement, arrêt et retour](./06-dimensionnement-et-retour.md) | Méthode de calibration, gardes et retours ciblés |
 | [07. Transposition vers 10.2](./07-transposition-102.md) | Contrat à relire et essais à rejouer, sans extrapolation |
+| [08. OOM sur un seul pair](./08-oom-un-pair-comportement-et-options.md) | Silence du search head, options testées et limites |
+| [09. Surveillance des processus de recherche tués](./09-surveillance-processus-de-recherche-tues.md) | Recherches de détection sur les pairs, statut testé ou non |
 
 ## Conventions
 
